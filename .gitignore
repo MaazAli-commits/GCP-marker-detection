@@ -1,0 +1,16 @@
+**pycache**/
+*.pyc
+.ipynb_checkpoints/
+
+.DS_Store
+Thumbs.db
+
+venv/
+.venv/
+env/
+
+runs/
+logs/
+
+*.tmp
+*.log

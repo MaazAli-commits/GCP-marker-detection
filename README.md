@@ -1,312 +1,257 @@
-\# GCP Marker Detection using YOLOv8
+<div align="center">
 
+<h1>GCP Marker Detection using YOLOv8</h1>
 
+</div>
 
-\## Overview
+<hr>
 
+<h2>Overview</h2>
 
-
+<p>
 This project detects Ground Control Point (GCP) markers in aerial drone imagery and predicts:
+</p>
 
+<ul>
+<li>Marker location (x, y coordinates)</li>
+<li>Marker shape:
+    <ul>
+        <li>Cross</li>
+        <li>Square</li>
+        <li>L-Shape</li>
+    </ul>
+</li>
+</ul>
 
-
-\* Marker location (x, y coordinates)
-
-\* Marker shape:
-
-
-
-&#x20; \* Cross
-
-&#x20; \* Square
-
-&#x20; \* L-Shape
-
-
-
+<p>
 The solution was developed using YOLOv8 and includes both model training and inference pipelines.
+</p>
 
+<hr>
 
+<h2>Repository Structure</h2>
 
-\---
-
-
-
-\## Repository Structure
-
-
-
-```
-
-GCP\_Marker\_Detection/
-
-│
+<pre>
+GCP_Marker_Detection/
 
 ├── notebooks/
-
-│   ├── training\_colab.ipynb
-
-│   └── inference\_jupyter.ipynb
-
+│   ├── training_colab.ipynb
+│   └── inference_jupyter.ipynb
 │
-
 ├── predictions/
-
 │   └── predictions.json
-
 │
-
 ├── weights/
-
 │   └── best.pt
-
 │
-
 ├── README.md
-
 ├── requirements.txt
-
 └── .gitignore
+</pre>
 
-```
+<hr>
 
+<h2>Approach</h2>
 
+<h3>Dataset Preparation</h3>
 
-\---
-
-
-
-\## Approach
-
-
-
-\### Dataset Preparation
-
-
-
+<p>
 The provided annotations consisted of marker coordinates and verified marker shapes.
+</p>
 
-
-
+<p>
 For YOLO training, point annotations were converted into fixed-size bounding boxes centered on the annotated GCP location.
+</p>
 
+<p><strong>Classes:</strong></p>
 
+<table>
+<tr>
+<th>Class ID</th>
+<th>Shape</th>
+</tr>
 
-Classes:
+<tr>
+<td>0</td>
+<td>Cross</td>
+</tr>
 
+<tr>
+<td>1</td>
+<td>Square</td>
+</tr>
 
+<tr>
+<td>2</td>
+<td>L-Shape</td>
+</tr>
 
-| Class ID | Shape   |
+</table>
 
-| -------- | ------- |
+<hr>
 
-| 0        | Cross   |
+<h3>Model Training</h3>
 
-| 1        | Square  |
+<p><strong>Model:</strong> YOLOv8n</p>
 
-| 2        | L-Shape |
+<p><strong>Training Configuration:</strong></p>
 
+<ul>
+<li>Epochs: 30</li>
+<li>Image Size: 1280</li>
+<li>Batch Size: 4</li>
+<li>Workers: 2</li>
+</ul>
 
-
-\---
-
-
-
-\### Model Training
-
-
-
-Model: YOLOv8n
-
-
-
-Training configuration:
-
-
-
-\* Epochs: 30
-
-\* Image Size: 1280
-
-\* Batch Size: 4
-
-\* Workers: 2
-
-
-
+<p>
 Training and validation datasets were generated automatically from the provided annotations.
+</p>
 
+<hr>
 
+<h2>Experiments</h2>
 
-\---
+<h3>Baseline YOLO Inference</h3>
 
-
-
-\## Experiments
-
-
-
-\### Baseline YOLO Inference
-
-
-
+<p>
 The highest-confidence YOLO detection was used to determine:
+</p>
 
+<ul>
+<li>Marker location</li>
+<li>Marker shape</li>
+</ul>
 
+<h3>Sliding Window Inference</h3>
 
-\* Marker location
-
-\* Marker shape
-
-
-
-\### Sliding Window Inference
-
-
-
+<p>
 A sliding-window inference pipeline was implemented using:
+</p>
 
+<ul>
+<li>640×640 tiles</li>
+<li>320-pixel stride</li>
+<li>Detection clustering</li>
+<li>Confidence-weighted coordinate fusion</li>
+<li>Confidence-weighted class voting</li>
+</ul>
 
+<h3>Evaluation</h3>
 
-\* 640×640 tiles
-
-\* 320-pixel stride
-
-\* Detection clustering
-
-\* Confidence-weighted coordinate fusion
-
-\* Confidence-weighted class voting
-
-
-
-\### Evaluation
-
-
-
+<p>
 Both methods were evaluated on a randomly sampled subset of training images containing ground-truth annotations.
+</p>
 
+<p><strong>Results:</strong></p>
 
+<table>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
 
-Results:
+<tr>
+<td>Baseline Mean Distance</td>
+<td>98.28</td>
+</tr>
 
+<tr>
+<td>Sliding Window Mean Distance</td>
+<td>1667.01</td>
+</tr>
 
+<tr>
+<td>Baseline Median Distance</td>
+<td>2.19</td>
+</tr>
 
-\* Baseline mean distance: 98.28
+<tr>
+<td>Sliding Window Median Distance</td>
+<td>1613.62</td>
+</tr>
 
+<tr>
+<td>Baseline Shape Accuracy</td>
+<td>100%</td>
+</tr>
 
+<tr>
+<td>Sliding Window Shape Accuracy</td>
+<td>24%</td>
+</tr>
 
-\* Sliding-window mean distance: 1667.01
+<tr>
+<td>Baseline Wins</td>
+<td>48</td>
+</tr>
 
+<tr>
+<td>Sliding Window Wins</td>
+<td>2</td>
+</tr>
 
+</table>
 
-\* Baseline median distance: 2.19
+<br>
 
-
-
-\* Sliding-window median distance: 1613.62
-
-
-
-\* Baseline shape accuracy: 100%
-
-
-
-\* Sliding-window shape accuracy: 24%
-
-
-
-\* Baseline wins: 48
-
-
-
-\* Sliding-window wins: 2
-
-
-
+<p>
 Based on these results, the baseline YOLO approach was selected for final prediction generation.
+</p>
 
+<hr>
 
+<h2>Assumptions</h2>
 
-\---
+<ul>
+<li>Each image contains one primary GCP marker.</li>
 
+<li>Marker shape belongs to one of:
+    <ul>
+        <li>Cross</li>
+        <li>Square</li>
+        <li>L-Shape</li>
+    </ul>
+</li>
 
+<li>Ground-truth annotations are correct.</li>
 
-\## Assumptions
+<li>Bounding-box center approximates marker location.</li>
 
+<li>Training and test datasets follow a similar distribution.</li>
 
+<li>The highest-confidence YOLO detection corresponds to the target marker.</li>
+</ul>
 
-\* Each image contains one primary GCP marker.
+<hr>
 
-\* Marker shape belongs to one of:
+<h2>Output</h2>
 
-
-
-&#x20; \* Cross
-
-&#x20; \* Square
-
-&#x20; \* L-Shape
-
-\* Ground-truth annotations are correct.
-
-\* Bounding-box center approximates marker location.
-
-\* Training and test datasets follow a similar distribution.
-
-\* The highest-confidence YOLO detection corresponds to the target marker.
-
-
-
-\---
-
-
-
-\## Output
-
-
-
+<p>
 The final submission file is:
+</p>
 
+<pre>
+predictions.json
+</pre>
 
-
-`predictions.json`
-
-
-
+<p>
 Each entry follows the format:
+</p>
 
-
-
-```json
-
+<pre>
 {
-
-&#x20; "mark": {
-
-&#x20;   "x": 1234.56,
-
-&#x20;   "y": 789.01
-
-&#x20; },
-
-&#x20; "verified\_shape": "Cross"
-
+  "mark": {
+    "x": 1234.56,
+    "y": 789.01
+  },
+  "verified_shape": "Cross"
 }
+</pre>
 
-```
+<hr>
 
+<h2>Requirements</h2>
 
-
-\---
-
-
-
-\## Requirements
-
-
-
-See `requirements.txt`.
-
-
-
+<p>
+See <code>requirements.txt</code>.
+</p>
